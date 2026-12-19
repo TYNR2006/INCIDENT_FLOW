@@ -6,7 +6,7 @@ IncidentFlow is a full-stack **MERN** (MongoDB, Express.js, React.js, Node.js) w
 
 ## 1. Problem Statement
 
-Software engineering and DevOps teams often struggle with fragmented incident reporting across chat threads and spreadsheets, leading to unclear ownership, delayed triage, and missing post-incident audit trails. IncidentFlow centralizes the entire incident lifecycle—from reporting and severity classification to engineer assignment, investigation notes, immutable activity logging, and real-time operational analytics.
+Software engineering and DevOps teams often struggle with fragmented incident reporting across chat threads and spreadsheets, leading to unclear ownership, delayed triage, and missing post-incident audit trails. IncidentFlow centralizes the incident lifecycle—from reporting and severity classification to engineer assignment, investigation notes, activity history, and operational analytics.
 
 ---
 
@@ -22,7 +22,7 @@ Software engineering and DevOps teams often struggle with fragmented incident re
   - Full CRUD lifecycle with auto-generated incident codes (`INC-...`).
   - Severity levels (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`), statuses (`OPEN`, `INVESTIGATING`, `RESOLVED`), and categories (`APPLICATION`, `DATABASE`, `NETWORK`, `SECURITY`, `INFRASTRUCTURE`, `OTHER`).
   - Search by ID/title/description, multi-criteria filtering, sorting, and pagination.
-- **Real-Time Analytics Dashboard**
+- **Operational Analytics Dashboard**
   - MongoDB aggregation-backed KPIs (Total, Open, Investigating, Resolved, Active Critical, Assigned to Me).
   - Recharts visualizations: Incidents by Severity, Incidents by Status, and 14-Day Incident Trend.
   - Operational queues: Critical Incident Alerts, My Assigned Incidents, Recent Incidents, Recently Resolved.
@@ -131,7 +131,7 @@ IncidentFlow/
 
 ## 8. Prerequisites
 
-- **Node.js** v18+ (tested on v22.24.0)
+- **Node.js** v20.19+ (Node.js 22 recommended)
 - **npm** v9+
 - **MongoDB** (MongoDB Atlas URI or local MongoDB server)
 
@@ -139,10 +139,10 @@ IncidentFlow/
 
 ## 9. Installation & Environment Configuration
 
-1. Clone the repository and install dependencies:
+1. Clone the repository and install the locked dependencies:
    ```bash
-   cd server && npm install
-   cd ../client && npm install
+   cd server && npm ci
+   cd ../client && npm ci
    ```
 2. Configure backend environment variables by copying `server/.env.example` to `server/.env`:
    ```env
@@ -193,7 +193,8 @@ npm run seed
 
 ## 12. Testing Instructions
 
-Run backend API integration tests (uses `mongodb-memory-server` — no external MongoDB required):
+Run backend API integration tests (uses `mongodb-memory-server`; no configured MongoDB server is
+needed, but the MongoDB binary is downloaded on the first run):
 ```bash
 cd server
 npm test
@@ -203,22 +204,28 @@ Run frontend component and form tests:
 ```bash
 cd client
 npm test
+npm run build
 ```
+
+GitHub Actions runs the backend tests, frontend tests, and production build on pushes
+to `main` and pull requests.
 
 ---
 
 ## 13. Code0 Development Experience
 
-See [docs/CODE0_USAGE.md](docs/CODE0_USAGE.md) for documented Code0 VS Code Extension (`frigga.code0`) development activities, prompts, independent verifications, and outcomes.
+Record 3–5 genuine Code0 VS Code Extension (`frigga.code0`) activities in
+[docs/CODE0_USAGE.md](docs/CODE0_USAGE.md). Include prompts you actually submitted and
+how you checked the results; do not fill this section from interactions with other tools.
 
 ---
 
 ## 14. Known Limitations & Future Improvements
 
 - **Known Limitations:**
-  - Local `mongod` is not installed in the development machine's PATH; runtime persistence requires a MongoDB Atlas URI or local MongoDB installation in `server/.env`.
-  - Real-time updates use standard REST polling/refetch on navigation rather than WebSockets.
-  - Screenshots and live deployment URLs are pending deployment to Render/Vercel.
+  - The app refreshes data through REST requests; it does not push live updates over WebSockets.
+  - A hosted demo and screenshots still need to be added before submission.
+  - Runtime persistence requires a MongoDB Atlas URI or local MongoDB installation in `server/.env`.
 - **Future Improvements:**
   - WebSocket / Server-Sent Events (SSE) for live incident feed updates.
   - Email / Slack webhook notifications on `CRITICAL` incidents.

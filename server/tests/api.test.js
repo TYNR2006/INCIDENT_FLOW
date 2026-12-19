@@ -13,7 +13,9 @@ let mongoServer;
 beforeAll(async () => {
   process.env.NODE_ENV = 'test';
   process.env.JWT_SECRET = 'test_jwt_secret_key_for_incidentflow_32chars';
-  mongoServer = await MongoMemoryServer.create();
+  mongoServer = await MongoMemoryServer.create({
+    binary: { version: '7.0.24' },
+  });
   await mongoose.connect(mongoServer.getUri());
 }, 300000);
 

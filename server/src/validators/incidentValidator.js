@@ -7,12 +7,12 @@ import {
 
 export const createIncidentSchema = z.object({
   title: z
-    .string({ required_error: 'Title is required' })
+    .string({ error: (issue) => (issue.input === undefined ? 'Title is required' : undefined) })
     .trim()
     .min(3, 'Title must be at least 3 characters')
     .max(150, 'Title cannot exceed 150 characters'),
   description: z
-    .string({ required_error: 'Description is required' })
+    .string({ error: (issue) => (issue.input === undefined ? 'Description is required' : undefined) })
     .trim()
     .min(10, 'Description must be at least 10 characters')
     .max(5000, 'Description cannot exceed 5000 characters'),
@@ -42,7 +42,9 @@ export const assignIncidentSchema = z.object({
 
 export const createCommentSchema = z.object({
   content: z
-    .string({ required_error: 'Comment cannot be empty' })
+    .string({
+      error: (issue) => (issue.input === undefined ? 'Comment cannot be empty' : undefined),
+    })
     .trim()
     .min(1, 'Comment cannot be empty')
     .max(2000, 'Comment cannot exceed 2000 characters'),

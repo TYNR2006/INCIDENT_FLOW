@@ -3,17 +3,17 @@ import { USER_ROLES } from '../models/User.js';
 
 export const registerSchema = z.object({
   name: z
-    .string({ required_error: 'Name is required' })
+    .string({ error: (issue) => (issue.input === undefined ? 'Name is required' : undefined) })
     .trim()
     .min(2, 'Name must be at least 2 characters')
     .max(80, 'Name cannot exceed 80 characters'),
   email: z
-    .string({ required_error: 'Email is required' })
+    .string({ error: (issue) => (issue.input === undefined ? 'Email is required' : undefined) })
     .trim()
     .email('Please provide a valid email address')
     .toLowerCase(),
   password: z
-    .string({ required_error: 'Password is required' })
+    .string({ error: (issue) => (issue.input === undefined ? 'Password is required' : undefined) })
     .min(6, 'Password must be at least 6 characters')
     .max(128, 'Password cannot exceed 128 characters'),
   team: z
@@ -26,12 +26,12 @@ export const registerSchema = z.object({
 
 export const loginSchema = z.object({
   email: z
-    .string({ required_error: 'Email is required' })
+    .string({ error: (issue) => (issue.input === undefined ? 'Email is required' : undefined) })
     .trim()
     .email('Please provide a valid email address')
     .toLowerCase(),
   password: z
-    .string({ required_error: 'Password is required' })
+    .string({ error: (issue) => (issue.input === undefined ? 'Password is required' : undefined) })
     .min(1, 'Password is required'),
 });
 
@@ -52,7 +52,7 @@ export const updateProfileSchema = z.object({
 
 export const updateUserRoleSchema = z.object({
   role: z.enum(USER_ROLES, {
-    errorMap: () => ({ message: 'Role must be ADMIN or ENGINEER' }),
+    error: 'Role must be ADMIN or ENGINEER',
   }),
   team: z.string().trim().min(2).max(60).optional(),
   isActive: z.boolean().optional(),
