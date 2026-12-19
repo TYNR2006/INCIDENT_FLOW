@@ -6,6 +6,7 @@ import { AuthProvider } from '../context/AuthContext';
 import { ToastProvider } from '../context/ToastContext';
 import { ProtectedRoute } from '../components/common/ProtectedRoute';
 import { Login } from '../pages/Login';
+import { Register } from '../pages/Register';
 import { Dashboard } from '../pages/Dashboard';
 import { CreateIncident } from '../pages/CreateIncident';
 import { authService } from '../services/authService';
@@ -187,6 +188,46 @@ describe('IncidentFlow Frontend', () => {
     await waitFor(() => {
       expect(incidentService.createIncident).toHaveBeenCalledTimes(1);
       expect(screen.getByText('Incident Details Page')).toBeInTheDocument();
+    });
+  });
+
+  it('validates registration and creates an engineering account', async () => {
+    authService.getMe.mockRejectedValueOnce(new Error('Unauthorized'));
+    authService.register.mockResolvedValueOnce({
+      _id: '2',
+      name: 'Asha Rao',
+      email: 'asha@incidentflow.dev',
+      role: 'ENGINEER',
+      team: 'Platform',
+    });
+
+    const user = userEvent.setup();
+    renderWithProviders(
+      <Routes>
+        <Route path="/register" element={<Register />} />
+        <Route path="/dashboard" element={<div>Dashboard Home</div>} />
+      </Routes>,
+      ['/register']
+    );
+
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/name must be at least 2 characters/i);
+
+    await user.type(screen.getByLabelText(/full name/i), 'Asha Rao');
+    await user.type(screen.getByLabelText(/work email/i), 'asha@incidentflow.dev');
+    await user.clear(screen.getByLabelText(/engineering team/i));
+    await user.type(screen.getByLabelText(/engineering team/i), 'Platform');
+    await user.type(screen.getByLabelText(/password/i), 'Password123!');
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+
+    await waitFor(() => {
+      expect(authService.register).toHaveBeenCalledWith({
+        name: 'Asha Rao',
+        email: 'asha@incidentflow.dev',
+        team: 'Platform',
+        password: 'Password123!',
+      });
+      expect(screen.getByText('Dashboard Home')).toBeInTheDocument();
     });
   });
 });

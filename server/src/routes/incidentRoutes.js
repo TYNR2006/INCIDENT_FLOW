@@ -13,6 +13,7 @@ import { validate } from '../middleware/validationMiddleware.js';
 import {
   assignIncidentSchema,
   createIncidentSchema,
+  incidentListQuerySchema,
   updateIncidentSchema,
 } from '../validators/incidentValidator.js';
 import commentRoutes from './commentRoutes.js';
@@ -21,7 +22,7 @@ const router = Router();
 
 router.use(authenticate);
 
-router.get('/', listIncidents);
+router.get('/', validate(incidentListQuerySchema, 'query'), listIncidents);
 router.post('/', validate(createIncidentSchema), createIncident);
 router.get('/:id', getIncidentById);
 router.patch('/:id', validate(updateIncidentSchema), updateIncident);

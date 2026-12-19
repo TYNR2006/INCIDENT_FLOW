@@ -15,7 +15,7 @@ export const getErrorMessage = (error, fallback = 'Something went wrong. Please 
     return error.response.data.message;
   }
   if (error?.response?.status >= 500) {
-    return 'Cannot reach the backend API or database. Ensure the server is running on port 5000 with a valid MONGODB_URI in server/.env.';
+    return 'The server is temporarily unavailable. Please try again.';
   }
   return error?.message || fallback;
 };

@@ -91,7 +91,7 @@ export const Dashboard = () => {
           <div>
             <h1 className="text-2xl font-bold tracking-tight">Operations Dashboard</h1>
             <p className="text-sm text-indigo-200/80 mt-0.5">
-              Real-time incident metrics, severity distribution, and active response queue.
+              Operational incident metrics, severity distribution, and active response queue.
             </p>
           </div>
         </div>

@@ -13,10 +13,25 @@ let mongoServer;
 beforeAll(async () => {
   process.env.NODE_ENV = 'test';
   process.env.JWT_SECRET = 'test_jwt_secret_key_for_incidentflow_32chars';
-  mongoServer = await MongoMemoryServer.create({
-    binary: { version: '7.0.24' },
-  });
-  await mongoose.connect(mongoServer.getUri());
+  if (process.env.TEST_MONGODB_URI) {
+    if (process.env.ALLOW_TEST_DB_CLEANUP !== 'true') {
+      throw new Error(
+        'Set ALLOW_TEST_DB_CLEANUP=true only when TEST_MONGODB_URI points to an explicitly disposable test database.'
+      );
+    }
+    const databaseName = process.env.TEST_MONGODB_URI.match(/\/([^/?]+)(?:\?|$)/)?.[1];
+    if (databaseName !== 'incidentflow_test') {
+      throw new Error(
+        'TEST_MONGODB_URI must point to the dedicated database named "incidentflow_test".'
+      );
+    }
+    await mongoose.connect(process.env.TEST_MONGODB_URI);
+  } else {
+    mongoServer = await MongoMemoryServer.create({
+      binary: { version: '7.0.24' },
+    });
+    await mongoose.connect(mongoServer.getUri());
+  }
 }, 300000);
 
 afterAll(async () => {
@@ -97,6 +112,30 @@ describe('IncidentFlow Backend API Integration Tests', () => {
       await request(app).get('/api/incidents').expect(401);
       await request(app).get('/api/dashboard/stats').expect(401);
       await request(app).get('/api/auth/me').expect(401);
+    });
+
+    it('rejects login for a deactivated account and supports logout', async () => {
+      await User.create({
+        name: 'Deactivated Engineer',
+        email: 'disabled@incidentflow.dev',
+        password: 'Password123!',
+        role: 'ENGINEER',
+        isActive: false,
+      });
+
+      await request(app)
+        .post('/api/auth/login')
+        .send({ email: 'disabled@incidentflow.dev', password: 'Password123!' })
+        .expect(403);
+
+      const { agent } = await createAuthAgent({
+        name: 'Active Engineer',
+        email: 'active@incidentflow.dev',
+        role: 'ENGINEER',
+      });
+      const logoutRes = await agent.post('/api/auth/logout').expect(200);
+      expect(logoutRes.headers['set-cookie'][0]).toContain('token=');
+      await agent.get('/api/auth/me').expect(401);
     });
   });
 
@@ -198,14 +237,80 @@ describe('IncidentFlow Backend API Integration Tests', () => {
         .send({ status: 'RESOLVED' })
         .expect(403);
     });
+
+    it('forces engineers into their own team and rejects invalid assignment targets', async () => {
+      const { agent: engineerAgent, user: engineer } = await createAuthAgent({
+        name: 'Platform Engineer',
+        email: 'team@incidentflow.dev',
+        role: 'ENGINEER',
+        team: 'Platform',
+      });
+      const { agent: adminAgent } = await createAuthAgent({
+        name: 'Assignment Admin',
+        email: 'assignment-admin@incidentflow.dev',
+        role: 'ADMIN',
+        team: 'Platform',
+      });
+
+      const created = await engineerAgent
+        .post('/api/incidents')
+        .send({
+          title: 'Cross-team team input test',
+          description: 'This payload tries to change the affected team.',
+          team: 'Security',
+        })
+        .expect(201);
+      expect(created.body.data.incident.team).toBe('Platform');
+
+      const inactiveEngineer = await User.create({
+        name: 'Inactive Engineer',
+        email: 'inactive-engineer@incidentflow.dev',
+        password: 'Password123!',
+        role: 'ENGINEER',
+        isActive: false,
+      });
+      const adminEngineer = await User.create({
+        name: 'Admin As Engineer',
+        email: 'admin-as-engineer@incidentflow.dev',
+        password: 'Password123!',
+        role: 'ADMIN',
+        isActive: true,
+      });
+
+      await adminAgent
+        .patch(`/api/incidents/${created.body.data.incident._id}/assign`)
+        .send({ assignedTo: inactiveEngineer._id.toString() })
+        .expect(400);
+
+      await adminAgent
+        .patch(`/api/incidents/${created.body.data.incident._id}/assign`)
+        .send({ assignedTo: adminEngineer._id.toString() })
+        .expect(400);
+
+      await adminAgent
+        .patch(`/api/incidents/${created.body.data.incident._id}/assign`)
+        .send({ assignedTo: engineer._id.toString() })
+        .expect(200);
+
+      await engineerAgent
+        .get(`/api/incidents?severity=NOT_A_SEVERITY`)
+        .expect(400);
+    });
   });
 
   describe('Comments & Dashboard Analytics', () => {
     it('adds comments, rejects empty comments, and computes accurate dashboard stats', async () => {
-      const { agent: adminAgent, user: adminUser } = await createAuthAgent({
+      const { agent: adminAgent } = await createAuthAgent({
         name: 'Admin User',
         email: 'admin@incidentflow.dev',
         role: 'ADMIN',
+        team: 'Platform',
+      });
+      const engineer = await User.create({
+        name: 'Assigned Engineer',
+        email: 'assigned-engineer@incidentflow.dev',
+        password: 'Password123!',
+        role: 'ENGINEER',
         team: 'Platform',
       });
 
@@ -216,7 +321,7 @@ describe('IncidentFlow Backend API Integration Tests', () => {
           description: 'Upstream timeout on checkout service pods.',
           severity: 'CRITICAL',
           category: 'NETWORK',
-          assignedTo: adminUser._id.toString(),
+          assignedTo: engineer._id.toString(),
         })
         .expect(201);
 
@@ -237,7 +342,7 @@ describe('IncidentFlow Backend API Integration Tests', () => {
       expect(statsRes.body.data.summary.total).toBe(1);
       expect(statsRes.body.data.summary.open).toBe(1);
       expect(statsRes.body.data.summary.critical).toBe(1);
-      expect(statsRes.body.data.summary.assignedToMe).toBe(1);
+      expect(statsRes.body.data.summary.assignedToMe).toBe(0);
     });
   });
 });

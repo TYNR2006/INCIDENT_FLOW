@@ -39,19 +39,27 @@ export const canModifyIncident = (incident, user) => {
   return reporterId === user._id.toString() || assignedId === user._id.toString();
 };
 
+const findAssignableEngineer = async (assignedTo) => {
+  if (!mongoose.Types.ObjectId.isValid(assignedTo)) {
+    throw new ApiError(400, 'Invalid assigned engineer ID');
+  }
+  const engineer = await User.findById(assignedTo);
+  if (!engineer) {
+    throw new ApiError(404, 'Assigned engineer not found');
+  }
+  if (engineer.role !== 'ENGINEER' || !engineer.isActive) {
+    throw new ApiError(400, 'Assigned user must be an active engineer');
+  }
+  return engineer;
+};
+
 export const createIncidentRecord = async (payload, user) => {
   let assignedUser = null;
   if (payload.assignedTo) {
     if (user.role !== 'ADMIN') {
       throw new ApiError(403, 'Only administrators can assign engineers on creation');
     }
-    if (!mongoose.Types.ObjectId.isValid(payload.assignedTo)) {
-      throw new ApiError(400, 'Invalid assigned engineer ID');
-    }
-    assignedUser = await User.findById(payload.assignedTo);
-    if (!assignedUser) {
-      throw new ApiError(404, 'Assigned engineer not found');
-    }
+    assignedUser = await findAssignableEngineer(payload.assignedTo);
   }
 
   const incident = await Incident.create({
@@ -59,7 +67,7 @@ export const createIncidentRecord = async (payload, user) => {
     description: payload.description,
     severity: payload.severity || 'MEDIUM',
     category: payload.category || 'APPLICATION',
-    team: payload.team || user.team || 'Platform',
+    team: user.role === 'ADMIN' ? payload.team || user.team || 'Platform' : user.team || 'Platform',
     reporter: user._id,
     assignedTo: assignedUser ? assignedUser._id : null,
   });
@@ -254,13 +262,7 @@ export const updateIncidentRecord = async (id, updates, user) => {
         });
       }
     } else {
-      if (!mongoose.Types.ObjectId.isValid(updates.assignedTo)) {
-        throw new ApiError(400, 'Invalid assigned engineer ID');
-      }
-      const engineer = await User.findById(updates.assignedTo);
-      if (!engineer) {
-        throw new ApiError(404, 'Assigned engineer not found');
-      }
+      const engineer = await findAssignableEngineer(updates.assignedTo);
       if (incident.assignedTo?._id?.toString() !== engineer._id.toString()) {
         incident.assignedTo = engineer._id;
         activities.push({

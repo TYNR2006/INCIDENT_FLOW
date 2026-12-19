@@ -165,6 +165,7 @@ export const CreateIncident = () => {
                 type="text"
                 value={form.team}
                 onChange={handleChange}
+                readOnly={!isAdmin}
                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
@@ -183,11 +184,13 @@ export const CreateIncident = () => {
                 className="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 <option value="">Unassigned</option>
-                {engineers.map((eng) => (
+                {engineers
+                  .filter((u) => u.role === 'ENGINEER')
+                  .map((eng) => (
                   <option key={eng._id} value={eng._id}>
                     {eng.name} ({eng.role} · {eng.team})
                   </option>
-                ))}
+                  ))}
               </select>
             </div>
           )}

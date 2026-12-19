@@ -222,13 +222,33 @@ dashboard.
 
 ## 14. Code0 Development Experience
 
-Record 3–5 genuine Code0 VS Code Extension (`frigga.code0`) activities in
-[docs/CODE0_USAGE.md](docs/CODE0_USAGE.md). Include prompts you actually submitted and
-how you checked the results; do not fill this section from interactions with other tools.
+The required genuine Code0 VS Code Extension (`frigga.code0`) activities must be
+recorded by the developer in [docs/CODE0_USAGE.md](docs/CODE0_USAGE.md).
+
+This repository does not claim any Code0 interaction that was not actually performed
+in the Code0 extension. Record 3–5 entries containing the exact prompt, suggestion,
+accepted/rejected changes, independent verification, and outcome.
 
 ---
 
-## 15. Known Limitations & Future Improvements
+## 15. Screenshots and Demo
+
+No screenshots or live demonstration link are included yet. Before public submission,
+add at least:
+
+- Login/register
+- Dashboard with sample data
+- Incident list and filters
+- Incident detail, comments, assignment, and activity history
+
+The final application URL should be recorded here only after a live deployment is
+verified.
+
+**Live demo:** Not yet deployed.
+
+---
+
+## 16. Known Limitations & Future Improvements
 
 - **Known Limitations:**
   - The app refreshes data through REST requests; it does not push live updates over WebSockets.

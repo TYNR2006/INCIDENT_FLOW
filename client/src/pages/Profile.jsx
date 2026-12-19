@@ -34,6 +34,10 @@ export const Profile = () => {
       toast.error('Name must be at least 2 characters');
       return;
     }
+    if (team.trim().length < 2) {
+      toast.error('Team must be at least 2 characters');
+      return;
+    }
     setSaving(true);
     try {
       await updateProfile({ name: name.trim(), team: team.trim() || 'Platform' });

@@ -49,3 +49,15 @@ export const createCommentSchema = z.object({
     .min(1, 'Comment cannot be empty')
     .max(2000, 'Comment cannot exceed 2000 characters'),
 });
+
+export const incidentListQuerySchema = z.object({
+  search: z.string().trim().max(200).optional(),
+  severity: z.enum(['ALL', ...INCIDENT_SEVERITIES]).optional(),
+  status: z.enum(['ALL', ...INCIDENT_STATUSES]).optional(),
+  category: z.enum(['ALL', ...INCIDENT_CATEGORIES]).optional(),
+  assignedToMe: z.enum(['true', 'false']).optional(),
+  sortBy: z.enum(['createdAt', 'updatedAt', 'severity', 'status', 'title']).optional(),
+  sortOrder: z.enum(['asc', 'desc']).optional(),
+  page: z.coerce.number().int().positive().optional(),
+  limit: z.coerce.number().int().positive().max(50).optional(),
+});

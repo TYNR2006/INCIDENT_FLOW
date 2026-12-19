@@ -17,28 +17,34 @@ const activityLogSchema = new mongoose.Schema(
       ref: 'Incident',
       required: true,
       index: true,
+      immutable: true,
     },
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
+      immutable: true,
     },
     action: {
       type: String,
       enum: ACTIVITY_ACTIONS,
       required: true,
+      immutable: true,
     },
     previousValue: {
       type: String,
       default: null,
+      immutable: true,
     },
     newValue: {
       type: String,
       default: null,
+      immutable: true,
     },
     details: {
       type: String,
       default: null,
+      immutable: true,
     },
   },
   {

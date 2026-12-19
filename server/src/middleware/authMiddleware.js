@@ -4,7 +4,11 @@ import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const getJwtSecret = () => {
-  return process.env.JWT_SECRET || 'dev_fallback_secret_change_in_production_32chars';
+  if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET must be configured in production.');
+  }
+  return 'dev_only_fallback_secret_change_before_deployment';
 };
 
 export const authenticate = asyncHandler(async (req, res, next) => {

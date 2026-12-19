@@ -87,8 +87,10 @@ export const IncidentDetails = () => {
       const freshActivity = await incidentService.getIncidentActivity(id);
       setActivities(freshActivity);
       toast.success(successMsg);
+      return true;
     } catch (err) {
       toast.error(getErrorMessage(err, 'Update failed'));
+      return false;
     } finally {
       setSavingUpdate(false);
     }
@@ -115,11 +117,11 @@ export const IncidentDetails = () => {
       toast.error('Title (min 3 chars) and description (min 10 chars) are required');
       return;
     }
-    await handleFieldUpdate(
+    const saved = await handleFieldUpdate(
       { title: editForm.title.trim(), description: editForm.description.trim() },
       'Incident details updated'
     );
-    setEditing(false);
+    if (saved) setEditing(false);
   };
 
   const handleAddComment = async (e) => {
@@ -399,11 +401,13 @@ export const IncidentDetails = () => {
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
                 >
                   <option value="">Unassigned</option>
-                  {users.map((u) => (
+                  {users
+                    .filter((u) => u.role === 'ENGINEER')
+                    .map((u) => (
                     <option key={u._id} value={u._id}>
                       {u.name} ({u.team})
                     </option>
-                  ))}
+                    ))}
                 </select>
               ) : (
                 <p className="text-sm font-medium text-slate-800 py-1.5">
