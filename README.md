@@ -212,7 +212,15 @@ to `main` and pull requests.
 
 ---
 
-## 13. Code0 Development Experience
+## 13. Deployment
+
+The Render Blueprint and setup steps are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+The live app still needs an Atlas connection string and a deployment from the Render
+dashboard.
+
+---
+
+## 14. Code0 Development Experience
 
 Record 3–5 genuine Code0 VS Code Extension (`frigga.code0`) activities in
 [docs/CODE0_USAGE.md](docs/CODE0_USAGE.md). Include prompts you actually submitted and
@@ -220,7 +228,7 @@ how you checked the results; do not fill this section from interactions with oth
 
 ---
 
-## 14. Known Limitations & Future Improvements
+## 15. Known Limitations & Future Improvements
 
 - **Known Limitations:**
   - The app refreshes data through REST requests; it does not push live updates over WebSockets.
